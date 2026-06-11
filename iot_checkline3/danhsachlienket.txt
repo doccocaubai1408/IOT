@@ -1,0 +1,375 @@
+//danh sach lien ket xuoi.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct SinhVien
+{
+    char ho_ten[50];
+    int tuoi;
+    float diem_trung_binh;
+};
+
+struct Node
+{
+    struct SinhVien du_lieu;
+    struct Node *tiep_theo;
+};
+
+void xoa_xuong_dong(char chuoi[])
+{
+    int do_dai = strlen(chuoi);
+
+    if(do_dai > 0 && chuoi[do_dai - 1] == '\n')
+    {
+        chuoi[do_dai - 1] = '\0';
+    }
+}
+
+void nhap_sinh_vien(struct SinhVien *sinh_vien)
+{
+    printf("Nhap ho ten: ");
+    fgets(sinh_vien->ho_ten, sizeof(sinh_vien->ho_ten), stdin);
+    xoa_xuong_dong(sinh_vien->ho_ten);
+
+    printf("Nhap tuoi: ");
+    scanf("%d", &sinh_vien->tuoi);
+
+    printf("Nhap diem trung binh: ");
+    scanf("%f", &sinh_vien->diem_trung_binh);
+
+    getchar();
+}
+
+struct Node *tao_node(struct SinhVien sinh_vien)
+{
+    struct Node *node_moi;
+
+    node_moi = (struct Node *)malloc(sizeof(struct Node));
+
+    if(node_moi == NULL)
+    {
+        printf("Khong du bo nho!\n");
+        exit(1);
+    }
+
+    node_moi->du_lieu = sinh_vien;
+    node_moi->tiep_theo = NULL;
+
+    return node_moi;
+}
+
+void them_cuoi(struct Node **dau, struct SinhVien sinh_vien)
+{
+    struct Node *node_moi = tao_node(sinh_vien);
+
+    if(*dau == NULL)
+    {
+        *dau = node_moi;
+    }
+    else
+    {
+        struct Node *tam = *dau;
+
+        while(tam->tiep_theo != NULL)
+        {
+            tam = tam->tiep_theo;
+        }
+
+        tam->tiep_theo = node_moi;
+    }
+}
+
+void in_danh_sach(struct Node *dau)
+{
+    struct Node *tam = dau;
+    int stt = 1;
+
+    printf("\n===== DANH SACH SINH VIEN =====\n");
+
+    while(tam != NULL)
+    {
+        printf("\nSinh vien thu %d\n", stt);
+        printf("Ho ten: %s\n", tam->du_lieu.ho_ten);
+        printf("Tuoi: %d\n", tam->du_lieu.tuoi);
+        printf("Diem trung binh: %.2f\n", tam->du_lieu.diem_trung_binh);
+
+        tam = tam->tiep_theo;
+        stt++;
+    }
+}
+
+void giai_phong_danh_sach(struct Node **dau)
+{
+    struct Node *tam;
+
+    while(*dau != NULL)
+    {
+        tam = *dau;
+        *dau = (*dau)->tiep_theo;
+        free(tam);
+    }
+}
+
+int main()
+{
+    struct Node *dau = NULL;
+    struct SinhVien sinh_vien;
+    int so_luong;
+
+    printf("Nhap so luong sinh vien: ");
+    scanf("%d", &so_luong);
+    getchar();
+
+    for(int i = 0; i < so_luong; i++)
+    {
+        printf("\nNhap thong tin sinh vien thu %d\n", i + 1);
+
+        nhap_sinh_vien(&sinh_vien);
+
+        them_cuoi(&dau, sinh_vien);
+    }
+
+    in_danh_sach(dau);
+
+    giai_phong_danh_sach(&dau);
+
+    return 0;
+}
+//danh sach lien ket nguoc
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct SinhVien
+{
+    char ho_ten[50];
+    int tuoi;
+    float diem_trung_binh;
+};
+
+struct Node
+{
+    struct SinhVien du_lieu;
+    struct Node *truoc;
+};
+
+void xoa_xuong_dong(char chuoi[])
+{
+    int do_dai = strlen(chuoi);
+
+    if(do_dai > 0 && chuoi[do_dai - 1] == '\n')
+    {
+        chuoi[do_dai - 1] = '\0';
+    }
+}
+
+void nhap_sinh_vien(struct SinhVien *sinh_vien)
+{
+    printf("Nhap ho ten: ");
+    fgets(sinh_vien->ho_ten, sizeof(sinh_vien->ho_ten), stdin);
+    xoa_xuong_dong(sinh_vien->ho_ten);
+
+    printf("Nhap tuoi: ");
+    scanf("%d", &sinh_vien->tuoi);
+
+    printf("Nhap diem trung binh: ");
+    scanf("%f", &sinh_vien->diem_trung_binh);
+
+    getchar();
+}
+
+struct Node *tao_node(struct SinhVien sinh_vien)
+{
+    struct Node *node_moi;
+
+    node_moi = (struct Node *)malloc(sizeof(struct Node));
+
+    if(node_moi == NULL)
+    {
+        printf("Khong du bo nho!\n");
+        exit(1);
+    }
+
+    node_moi->du_lieu = sinh_vien;
+    node_moi->truoc = NULL;
+
+    return node_moi;
+}
+
+void them_cuoi(struct Node **cuoi, struct SinhVien sinh_vien)
+{
+    struct Node *node_moi = tao_node(sinh_vien);
+
+    if(*cuoi == NULL)
+    {
+        *cuoi = node_moi;
+    }
+    else
+    {
+        node_moi->truoc = *cuoi;
+        *cuoi = node_moi;
+    }
+}
+
+void in_danh_sach(struct Node *cuoi)
+{
+    struct Node *tam = cuoi;
+    int stt = 1;
+
+    printf("\nDANH SACH SINH VIEN\n");
+    printf("%-5s %-30s %-10s %-10s\n", "STT", "Ho ten", "Tuoi", "Diem TB");
+
+    while(tam != NULL)
+    {
+        printf("%-5d %-30s %-10d %-10.2f\n",
+               stt,
+               tam->du_lieu.ho_ten,
+               tam->du_lieu.tuoi,
+               tam->du_lieu.diem_trung_binh);
+
+        tam = tam->truoc;
+        stt++;
+    }
+}
+
+int chen_truoc_ten(struct Node **cuoi, char ten_can_tim[], struct SinhVien sinh_vien_moi)
+{
+    struct Node *tam = *cuoi;
+    struct Node *node_moi;
+
+    if(*cuoi == NULL)
+    {
+        return 0;
+    }
+
+    if(strcmp((*cuoi)->du_lieu.ho_ten, ten_can_tim) == 0)
+    {
+        them_cuoi(cuoi, sinh_vien_moi);
+        return 1;
+    }
+
+    while(tam->truoc != NULL)
+    {
+        if(strcmp(tam->truoc->du_lieu.ho_ten, ten_can_tim) == 0)
+        {
+            node_moi = tao_node(sinh_vien_moi);
+
+            node_moi->truoc = tam->truoc;
+            tam->truoc = node_moi;
+
+            return 1;
+        }
+
+        tam = tam->truoc;
+    }
+
+    return 0;
+}
+
+int xoa_theo_ten(struct Node **cuoi, char ten_can_xoa[])
+{
+    struct Node *tam = *cuoi;
+    struct Node *node_xoa;
+
+    if(*cuoi == NULL)
+    {
+        return 0;
+    }
+
+    if(strcmp((*cuoi)->du_lieu.ho_ten, ten_can_xoa) == 0)
+    {
+        node_xoa = *cuoi;
+        *cuoi = (*cuoi)->truoc;
+        free(node_xoa);
+        return 1;
+    }
+
+    while(tam->truoc != NULL)
+    {
+        if(strcmp(tam->truoc->du_lieu.ho_ten, ten_can_xoa) == 0)
+        {
+            node_xoa = tam->truoc;
+            tam->truoc = node_xoa->truoc;
+            free(node_xoa);
+            return 1;
+        }
+
+        tam = tam->truoc;
+    }
+
+    return 0;
+}
+
+void giai_phong_danh_sach(struct Node **cuoi)
+{
+    struct Node *tam;
+
+    while(*cuoi != NULL)
+    {
+        tam = *cuoi;
+        *cuoi = (*cuoi)->truoc;
+        free(tam);
+    }
+}
+
+int main()
+{
+    struct Node *cuoi = NULL;
+    struct SinhVien sinh_vien;
+    struct SinhVien sinh_vien_moi;
+
+    int so_luong;
+    char ten_can_tim[50];
+    char ten_can_xoa[50];
+
+    printf("Nhap so luong sinh vien: ");
+    scanf("%d", &so_luong);
+    getchar();
+
+    for(int i = 0; i < so_luong; i++)
+    {
+        printf("\nNhap thong tin sinh vien thu %d\n", i + 1);
+        nhap_sinh_vien(&sinh_vien);
+        them_cuoi(&cuoi, sinh_vien);
+    }
+
+    in_danh_sach(cuoi);
+
+    printf("\nNhap ten sinh vien muon chen truoc: ");
+    fgets(ten_can_tim, sizeof(ten_can_tim), stdin);
+    xoa_xuong_dong(ten_can_tim);
+
+    printf("\nNhap thong tin sinh vien moi\n");
+    nhap_sinh_vien(&sinh_vien_moi);
+
+    if(chen_truoc_ten(&cuoi, ten_can_tim, sinh_vien_moi))
+    {
+        printf("\nDa chen thanh cong!\n");
+    }
+    else
+    {
+        printf("\nKhong tim thay sinh vien can chen truoc!\n");
+    }
+
+    in_danh_sach(cuoi);
+
+    printf("\nNhap ten sinh vien muon xoa: ");
+    fgets(ten_can_xoa, sizeof(ten_can_xoa), stdin);
+    xoa_xuong_dong(ten_can_xoa);
+
+    if(xoa_theo_ten(&cuoi, ten_can_xoa))
+    {
+        printf("\nDa xoa thanh cong!\n");
+    }
+    else
+    {
+        printf("\nKhong tim thay sinh vien can xoa!\n");
+    }
+
+    in_danh_sach(cuoi);
+
+    giai_phong_danh_sach(&cuoi);
+
+    return 0;
+}
